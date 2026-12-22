@@ -627,18 +627,63 @@ body[data-stage="pack"] #turn { display: flex; }
   .wheel-row canvas { width: 132px; height: 132px; }
   body.showcase #stage2d { right: var(--dock); width: calc(100% - var(--dock)); }
 }
-/* 矮横屏（手机横过来）：右侧栏再窄一点，贺卡页字段收紧一些 */
+/* 矮横屏（手机横握）：右侧栏再窄一点；顶栏、引导条、贺卡页字段都收紧，尽量一屏放下 */
 @media (min-width: 600px) and (min-aspect-ratio: 1/1) and (max-height: 520px) {
   :root { --dock: 388px; --col: 248px; }
   #side button { min-width: 0; }
-  #panel { max-height: calc(100vh - 60px); padding: 10px; }
+  #panel { max-height: calc(100vh - 54px); padding: 9px; }
   .tray { max-height: max(132px, calc(100vh - 306px)); }
-  .field textarea { height: 44px; }
-  .field label { margin-bottom: 2px; }
+  #topbar { padding: calc(6px + env(safe-area-inset-top)) 10px 4px; }
+  .icon-btn { font-size: 11px; padding: 5px 9px; }
+  #guide { top: calc(46px + env(safe-area-inset-top)); padding: 6px 12px; font-size: 12px; }
+  .chips { gap: 5px; margin-bottom: 4px; }
+  .chip { font-size: 12px; padding: 5px 9px; }
+  .seg { padding: 3px; margin-bottom: 6px; }
+  .seg button { padding: 7px 4px; font-size: 13px; }
+  .field { margin-bottom: 5px; gap: 2px; }
+  .field label { margin-bottom: 0; font-size: 11px; }
+  .field input, .field textarea { padding: 6px 9px; font-size: 16px; }
+  .field textarea { height: 40px; }
   .field-row { margin-top: 5px !important; }
-  .range-row { margin-top: 2px !important; }
-  .chips { margin-bottom: 4px; }
+  .range-row { margin-top: 2px !important; font-size: 11px; }
+  .btn.big { font-size: 15px; padding: 10px 16px; }
 }
+
+/* ---------- 手机竖握时的横屏提示：只在触屏竖屏出现，横过来自动消失 ---------- */
+#rotate-tip {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(160deg, #1f4433, #14261c);
+  color: var(--cream);
+  text-align: center;
+}
+@media (pointer: coarse) and (max-aspect-ratio: 1/1) and (max-width: 1024px) {
+  #rotate-tip:not(.off) { display: flex; }
+}
+.rt-card { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 300px; }
+.rt-icon {
+  width: 92px;
+  height: 92px;
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: rt-tilt 2.4s ease-in-out infinite;
+}
+@keyframes rt-tilt {
+  0%, 18% { transform: rotate(0deg); }
+  55%, 78% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+.rt-title { margin: 4px 0 0; font-family: var(--serif); font-size: 22px; font-weight: 600; letter-spacing: 0.12em; }
+.rt-sub { margin: 0; font-size: 13px; line-height: 1.7; opacity: 0.85; letter-spacing: 0.04em; }
+#rotate-tip .btn.ghost { color: var(--cream); border-color: rgba(255, 250, 240, 0.55); margin-top: 8px; }
 
 /* ---------- 首页：底图 + 标题艺术字 + 开始制作 + 声音 / 图鉴挂饰 ---------- */
 #home {
