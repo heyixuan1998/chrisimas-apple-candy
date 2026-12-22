@@ -229,7 +229,7 @@ export function makeStages() {
         ui.setPanel(
           `<div class="cloth-row"><div class="swatches">${sw}</div><div class="cloth-foot"><div class="swatch-name" id="cloth-name">${CLOTHS[g.state.cloth].name}</div>` +
             `<button class="btn primary" id="go">开始制作</button></div></div>` +
-            `<p class="hint">滚轮或双指缩放 · 左键拖动空白处、左下角方向键或键盘方向键小幅转视角</p>`,
+            `<p class="hint">${TOUCH ? '双指捏合缩放 · 双指拖动空白处转视角' : '滚轮或双指缩放 · 左键拖动空白处、左下角方向键或键盘方向键小幅转视角'}</p>`,
         );
         ui.all('.swatch').forEach((b) =>
           b.addEventListener('click', () => {
@@ -722,7 +722,7 @@ export function makeStages() {
         if (!body) return;
         const t = this.tab;
         if (t === 'sprinkle') {
-          body.innerHTML = `<div class="chips">${typeChips(g)}</div><p class="hint">点一点苹果，把糖粒撒上去。按住左键拖动空白处可以转到背面。</p>`;
+          body.innerHTML = `<div class="chips">${typeChips(g)}</div><p class="hint">点一点苹果，把糖粒撒上去。${TOUCH ? '双指拖动空白处可以转到背面。' : '按住左键拖动空白处可以转到背面。'}</p>`;
           bindTypeChips(g);
         } else if (t === 'bow') {
           body.innerHTML =

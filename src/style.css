@@ -111,12 +111,21 @@ html, body {
 #side button.done i { color: var(--pine); font-weight: 700; }
 #side button.on { background: var(--pine); color: var(--cream); font-weight: 600; }
 #side button:not(.on):not(.done) i { opacity: 0.4; }
-/* 窄屏：只留图标 */
-@media (max-width: 759px) {
-  #side { right: calc(6px + env(safe-area-inset-right)); padding: 5px; border-radius: 16px; }
-  #side button { min-width: 0; padding: 8px; }
+/* 竖屏窄屏（手机竖握 / 竖屏平板）：步骤栏压成一排图标停在顶栏下面，选项栏在底部铺满，互不遮挡 */
+@media (max-aspect-ratio: 1/1) and (max-width: 1024px), (max-width: 599px) {
+  #side {
+    top: calc(52px + env(safe-area-inset-top));
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    flex-direction: row;
+    gap: 0;
+    padding: 3px;
+    border-radius: 16px;
+  }
+  #side button { min-width: 0; padding: 5px; }
   #side button span, #side button i { display: none; }
-  #panel { left: calc(50% - 26px); width: min(calc(100vw - 76px), 560px); }
+  #side svg { width: 18px; height: 18px; }
 }
 
 .tools { display: flex; gap: 6px; }
@@ -210,8 +219,9 @@ html, body {
 
 /* 成品展示时，画布让出右侧步骤栏的宽度 */
 body.showcase #stage2d { right: 152px; width: calc(100% - 152px); }
-@media (max-width: 759px) {
-  body.showcase #stage2d { right: 56px; width: calc(100% - 56px); }
+/* 竖屏窄屏步骤栏在顶上，成品照可以占满整宽 */
+@media (max-aspect-ratio: 1/1) and (max-width: 1024px), (max-width: 599px) {
+  body.showcase #stage2d { right: 0; width: 100%; }
 }
 
 /* ---------- 底部面板 ---------- */
@@ -487,11 +497,11 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-/* ---------- 装饰时的旋转按钮：停在画面下方，贴着苹果 / 杯子 ---------- */
+/* ---------- 装饰时的旋转按钮：停在画面下方，贴着选项栏上沿（--panel-h 由脚本按选项栏实际高度更新） ---------- */
 #turn {
   position: absolute;
   left: 50%;
-  bottom: calc(48vh + 22px);
+  bottom: calc(var(--panel-h, 48vh) + 22px);
   transform: translateX(-50%);
   display: none;
   gap: 8px;
@@ -550,8 +560,31 @@ body[data-stage="pack"] #turn { display: flex; }
   pointer-events: none;
 }
 
-/* ---------- 横屏：选项栏统一停到画面右侧（步骤栏左边），不挡画面 ---------- */
-@media (min-width: 760px) and (min-aspect-ratio: 1/1) {
+/* ---------- 竖屏窄屏：引导气泡下移给顶部步骤栏让位；选项栏铺满底部并收紧一点，输入框字号 16px 防 iOS 聚焦放大 ---------- */
+@media (max-aspect-ratio: 1/1) and (max-width: 1024px), (max-width: 599px) {
+  #guide { top: calc(92px + env(safe-area-inset-top)); max-width: calc(100vw - 24px); }
+  #panel { left: 50%; width: min(calc(100vw - 16px), 560px); max-height: 50vh; max-height: 50dvh; padding: 12px 12px 10px; }
+  #toast { max-width: calc(100vw - 32px); text-align: center; }
+  .field input, .field textarea { font-size: 16px; }
+  .field textarea { height: 60px; }
+  .btn.big { padding: 12px 20px; }
+  .chips { gap: 6px; }
+  .chip { padding: 7px 11px; }
+}
+
+/* 矮一点的竖屏手机（高度 ≤ 700）：贺卡页再收紧一点，「生成动图」按钮不用滚动就能看到 */
+@media (max-aspect-ratio: 1/1) and (max-width: 1024px) and (max-height: 700px), (max-width: 599px) and (max-height: 700px) {
+  #panel { padding: 9px 10px 8px; }
+  .field textarea { height: 42px; }
+  .field label { margin-bottom: 2px; }
+  .field-row { margin-top: 4px !important; }
+  .range-row { margin-top: 1px !important; }
+  .chips { margin-bottom: 2px; }
+  .btn.big { padding: 10px 20px; }
+}
+
+/* ---------- 横屏（含手机横握）：选项栏统一停到画面右侧（步骤栏左边），不挡画面 ---------- */
+@media (min-width: 600px) and (min-aspect-ratio: 1/1) {
   :root { --dock: 448px; }
   #panel {
     left: auto;
@@ -585,7 +618,7 @@ body[data-stage="pack"] #turn { display: flex; }
       max-width: calc(100vw - var(--dock) - var(--gap) * 2);
     }
   }
-  #guide, #toast { left: calc((100% - var(--dock)) / 2); }
+  #guide, #toast { left: calc((100% - var(--dock)) / 2); max-width: calc(100vw - var(--dock) - var(--gap) * 2); }
   #turn { left: calc((100% - var(--dock)) / 2); bottom: calc(var(--gap) + env(safe-area-inset-bottom)); }
   /* 贴纸多的时候只在贴纸区里上下滚动，下面的滑杆和按钮始终留在面板里 */
   .tray { flex-wrap: wrap; gap: 6px; padding-left: 0; padding-right: 0; max-height: max(132px, calc(100vh - 326px)); overflow-y: auto; }
@@ -594,12 +627,17 @@ body[data-stage="pack"] #turn { display: flex; }
   .wheel-row canvas { width: 132px; height: 132px; }
   body.showcase #stage2d { right: var(--dock); width: calc(100% - var(--dock)); }
 }
-/* 矮横屏（手机横过来）：右侧栏再窄一点 */
-@media (min-width: 760px) and (min-aspect-ratio: 1/1) and (max-height: 520px) {
+/* 矮横屏（手机横过来）：右侧栏再窄一点，贺卡页字段收紧一些 */
+@media (min-width: 600px) and (min-aspect-ratio: 1/1) and (max-height: 520px) {
   :root { --dock: 388px; --col: 248px; }
   #side button { min-width: 0; }
   #panel { max-height: calc(100vh - 60px); padding: 10px; }
   .tray { max-height: max(132px, calc(100vh - 306px)); }
+  .field textarea { height: 44px; }
+  .field label { margin-bottom: 2px; }
+  .field-row { margin-top: 5px !important; }
+  .range-row { margin-top: 2px !important; }
+  .chips { margin-bottom: 4px; }
 }
 
 /* ---------- 首页：底图 + 标题艺术字 + 开始制作 + 声音 / 图鉴挂饰 ---------- */

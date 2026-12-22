@@ -11,6 +11,7 @@ import { createPresetStickers } from '../diy/stickers.js';
 import { pickPhoto } from '../diy/photo.js';
 import { typeChips, bindTypeChips } from './make.js';
 
+const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches; // 触屏设备：提示文案换成手势说法
 const PEN_COLORS = [['#b3262b', '红'], ['#1f4d3a', '绿'], ['#c9a96e', '金'], ['#fffaf0', '白'], ['#2b2a26', '黑'], ['#f08aa8', '粉'], ['#5b9be0', '蓝']];
 const PEN_SIZES = [['0.02', '细'], ['0.038', '中'], ['0.065', '粗']];
 const KNIFE_BACK = 0.85; // 刀根在苹果中心后方多远（刀身长 1.6）
@@ -721,7 +722,7 @@ export function makeCupStages() {
             PEN_SIZES.map(([w, n]) => `<button class="chip${Number(w) === this.pen.size ? ' on' : ''}" data-w="${w}">${n}</button>`).join('') +
             `</div><div class="chips"><button class="chip${this.pen.erase ? ' on' : ''}" id="erase">橡皮</button>` +
             `<button class="chip" id="undo">撤销一笔</button><button class="chip" id="clear">清空</button></div></div>` +
-            `<p class="hint">直接在杯子上画。按住左键拖动空白处转视角，可以画到背面。</p>`;
+            `<p class="hint">直接在杯子上画。${TOUCH ? '双指拖动空白处转视角，可以画到背面。' : '按住左键拖动空白处转视角，可以画到背面。'}</p>`;
         } else {
           const list = this.list(g);
           if (!list.length) {

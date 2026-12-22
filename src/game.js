@@ -300,6 +300,14 @@ export class Game {
     );
 
     window.addEventListener('resize', () => (this.showcaseOn ? this.layout2d() : this.stage.resize()));
+    // 选项栏高度变化时：把实际高度写到 --panel-h（装饰时的旋转按钮贴着它上沿停），成品展示的画布也跟着重新让位
+    const syncPanelH = () => {
+      const h = Math.round(ui.panel.getBoundingClientRect().height);
+      document.documentElement.style.setProperty('--panel-h', `${h}px`);
+      if (this.showcaseOn) this.layout2d();
+    };
+    if (window.ResizeObserver) new ResizeObserver(syncPanelH).observe(ui.panel);
+    syncPanelH();
     this.btnView.addEventListener('click', () => {
       this.stage.resetOrbit();
       sfx.tick();
