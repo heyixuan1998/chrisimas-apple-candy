@@ -1,0 +1,17 @@
+{
+  "name": "apple-candy-diy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "圣诞苹果糖 DIY 小游戏 · 原型 demo（Three.js，单文件打包）",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --serve"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "gifenc": "^1.0.3",
+    "mp4-muxer": "^5.2.2",
+    "three": "^0.170.0"
+  }
+}

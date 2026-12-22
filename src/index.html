@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>苹果糖 · 圣诞 DIY</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl"></canvas>
+  <canvas id="stage2d" hidden></canvas>
+  <!-- 主画面的取景框：框外用深色遮住，不露出构图以外的桌面 -->
+
+  <header id="topbar">
+    <div class="tools">
+      <button class="icon-btn" id="btn-view" type="button" hidden>复位视角</button>
+      <!-- 声音：平时是个音符图标，点开是「音效」「音乐」两行，各有静音键和音量滑杆 -->
+      <div class="music" id="music">
+        <button class="icon-btn note" id="btn-music" type="button" aria-label="声音" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+        </button>
+        <div class="music-pop" id="music-pop" hidden>
+          <div class="sound-row">
+            <span class="sound-label">音效</span>
+            <button class="icon-btn mute" id="sfx-mute" type="button" aria-label="音效静音" aria-pressed="false">
+              <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+              <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+            </button>
+            <input type="range" id="sfx-vol" min="0" max="100" step="1" value="50" aria-label="音效音量">
+          </div>
+          <div class="sound-row">
+            <span class="sound-label">音乐</span>
+            <button class="icon-btn mute" id="music-mute" type="button" aria-label="音乐静音" aria-pressed="false">
+              <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+              <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+            </button>
+            <input type="range" id="music-vol" min="0" max="100" step="1" value="50" aria-label="音乐音量">
+          </div>
+        </div>
+      </div>
+      <button class="icon-btn" id="btn-home" type="button" aria-label="回到首页">回到首页</button>
+      <button class="icon-btn" id="btn-restart" type="button" aria-label="重新开始">重来</button>
+    </div>
+  </header>
+
+  <!-- 步骤图标（右侧栏用） -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-cloth" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
+      <symbol id="i-apple" viewBox="0 0 24 24"><path d="M12 8.5c-2.6-2.2-7.5-.6-7.5 4.6 0 4 2.8 7.9 4.6 7.9 1.1 0 1.6-.7 2.9-.7s1.8.7 2.9.7c1.8 0 4.6-3.9 4.6-7.9 0-5.2-4.9-6.8-7.5-4.6z"/><path d="M12 8.5c0-2.2.7-3.6 2.2-4.6"/></symbol>
+      <symbol id="i-boil" viewBox="0 0 24 24"><path d="M4 10h16v4a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z"/><path d="M2 10h20M9 6c0-1.5 1.5-1.5 1.5-3M14 6c0-1.5 1.5-1.5 1.5-3"/></symbol>
+      <symbol id="i-stick" viewBox="0 0 24 24"><circle cx="12" cy="15" r="6"/><path d="M12 9V3"/></symbol>
+      <symbol id="i-coat" viewBox="0 0 24 24"><path d="M12 7c-3-2-7 0-7 5s3 9 7 9 7-4 7-9-4-7-7-5z"/><path d="M12 7V3M8 12c1 1.5 2 1.5 3 0s2-1.5 3 0"/></symbol>
+      <symbol id="i-deco" viewBox="0 0 24 24"><path d="M11 3l1.7 4.6L17 9.3l-4.3 1.7L11 15.6 9.3 11 5 9.3l4.3-1.7z"/><path d="M18.5 14l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z"/></symbol>
+      <symbol id="i-pack" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1-3-4-3-4-1s3 1 4 1zm0 0c1-3 4-3 4-1s-3 1-4 1z"/></symbol>
+      <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+      <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></symbol>
+    </defs>
+  </svg>
+
+  <nav id="side" aria-label="制作步骤"></nav>
+  <div id="guide"></div>
+  <section id="panel"></section>
+  <div id="toast"></div>
+  <!-- 装饰时把苹果 / 杯子转过去，贴背面 -->
+  <div id="turn">
+    <button class="icon-btn" id="turn-l" type="button">左转</button>
+    <button class="icon-btn" id="turn-half" type="button">转到背面</button>
+    <button class="icon-btn" id="turn-r" type="button">右转</button>
+  </div>
+  <div id="modal" hidden></div>
+</div>
+<script>/*__JS__*/</script>
+</body>
+</html>
