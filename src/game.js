@@ -300,13 +300,22 @@ export class Game {
     );
 
     window.addEventListener('resize', () => (this.showcaseOn ? this.layout2d() : this.stage.resize()));
-    // 选项栏高度变化时：把实际高度写到 --panel-h（装饰时的旋转按钮贴着它上沿停），成品展示的画布也跟着重新让位
+    // 选项栏 / 引导条尺寸变化时：更新 --panel-h（装饰时的旋转按钮贴着选项栏上沿停），
+    // 竖屏下让镜头重新按剩下的可见区域框住主体，成品展示的画布也跟着重新让位
     const syncPanelH = () => {
       const h = Math.round(ui.panel.getBoundingClientRect().height);
       document.documentElement.style.setProperty('--panel-h', `${h}px`);
       if (this.showcaseOn) this.layout2d();
+      else {
+        this.stage.readDocks();
+        this.stage.applyCamera();
+      }
     };
-    if (window.ResizeObserver) new ResizeObserver(syncPanelH).observe(ui.panel);
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(syncPanelH);
+      ro.observe(ui.panel);
+      ro.observe(ui.guideEl);
+    }
     syncPanelH();
     this.btnView.addEventListener('click', () => {
       this.stage.resetOrbit();

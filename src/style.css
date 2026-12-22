@@ -570,6 +570,13 @@ body[data-stage="pack"] #turn { display: flex; }
   .btn.big { padding: 12px 20px; }
   .chips { gap: 6px; }
   .chip { padding: 7px 11px; }
+  /* 杯子 / 装饰页的贴纸托盘、滑杆、提示收紧一点，选项栏矮一些，给画面多留空间 */
+  .tray { gap: 6px; padding: 2px 0 4px; }
+  .tray .sticker { width: 54px; height: 54px; }
+  .tray .sticker canvas { width: 44px; height: 44px; }
+  .range-row { font-size: 11px; }
+  .seg { margin-bottom: 6px; }
+  #panel .hint { margin-top: 4px; line-height: 1.45; }
 }
 
 /* 矮一点的竖屏手机（高度 ≤ 700）：贺卡页再收紧一点，「生成动图」按钮不用滚动就能看到 */
@@ -627,6 +634,13 @@ body[data-stage="pack"] #turn { display: flex; }
   .wheel-row canvas { width: 132px; height: 132px; }
   body.showcase #stage2d { right: var(--dock); width: calc(100% - var(--dock)); }
 }
+/* 很矮的横屏手机：右侧步骤栏压矮，避免上下被切掉 */
+@media (min-width: 600px) and (min-aspect-ratio: 1/1) and (max-height: 420px) {
+  #side { padding: 4px; gap: 2px; }
+  #side button { padding: 4px 8px; font-size: 12px; }
+  #side svg { width: 18px; height: 18px; }
+}
+
 /* 矮横屏（手机横握）：右侧栏再窄一点；顶栏、引导条、贺卡页字段都收紧，尽量一屏放下 */
 @media (min-width: 600px) and (min-aspect-ratio: 1/1) and (max-height: 520px) {
   :root { --dock: 388px; --col: 248px; }

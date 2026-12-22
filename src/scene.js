@@ -130,14 +130,35 @@ export class Stage {
     this.shift = 0;
     this.w = 1;
     this.h = 1;
+    this.topDock = 0; // 竖屏时顶部引导条占掉的高度（像素）
+    this.bottomDock = 0; // 竖屏时底部选项栏占掉的高度（像素）
     this.onView = null; // 镜头参数变化时的回调（fov）
     this.applyCloth(0);
     this.resize();
   }
 
-  // 近景把主体往左让出半个右侧栏（选项栏 + 步骤栏）；竖屏时选项栏在底部，只让出半个步骤栏
+  // 近景把主体往左让出半个右侧栏（选项栏 + 步骤栏）；竖屏时选项栏在底部，左右居中
   defaultSide() {
-    return this.dock > 0 ? this.dock / 2 : this.w >= 760 ? 76 : 28;
+    return this.dock > 0 ? this.dock / 2 : 0;
+  }
+
+  // 量一下底部选项栏和顶部引导条各占多少高度：竖屏时主体要框在它们中间剩下的可见区域里
+  readDocks() {
+    if (this.dock > 0) {
+      this.topDock = 0;
+      this.bottomDock = 0;
+      return;
+    }
+    const box = (id, needText) => {
+      const el = document.getElementById(id);
+      if (!el || (needText && !el.textContent.trim())) return null;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 ? r : null;
+    };
+    const p = box('panel');
+    const g = box('guide', true);
+    this.bottomDock = p ? Math.max(0, Math.round(this.h - p.top)) : 0;
+    this.topDock = g ? Math.max(0, Math.round(g.bottom)) : 0;
   }
 
   applyCloth(i) {
@@ -307,10 +328,13 @@ export class Stage {
     }
   }
 
-  // 近景的镜头距离：画面放不下时拉远，保证横向放得下
+  // 近景的镜头距离：画面放不下时拉远，保证横向放得下；竖屏时还要保证主体放得进选项栏上方的可见区域
   baseDist() {
     const free = (this.w - this.dock) / this.h; // 右侧栏以外的宽高比
-    return this.view.dist * Math.max(1, this.view.fit / free);
+    const d = this.view.dist * Math.max(1, this.view.fit / free);
+    if (this.dock > 0) return d;
+    const freeH = Math.max(140, this.h - this.topDock - this.bottomDock);
+    return d * Math.min(1.8, Math.max(1, (0.68 * this.h) / freeH));
   }
 
   applyCamera() {
@@ -337,7 +361,11 @@ export class Stage {
     const full = lerp(1, z, k);
     const ox = this.zoom.cx * this.w * z - this.w / 2;
     const oy = this.zoom.cy * this.h * z - this.h / 2;
-    this.camera.setViewOffset(this.w * full, this.h * full, lerp(v.side, ox, k), lerp(this.shift * this.h, oy, k), this.w, this.h);
+    // 竖屏近景：主体至少挪到选项栏和引导条之间的中点，而不是固定上移一小截
+    const bottomDock = this.dock > 0 ? 0 : this.bottomDock;
+    const topDock = this.dock > 0 ? 0 : this.topDock;
+    const shiftPx = this.dock > 0 ? 0 : Math.max(v.shift * this.h, (bottomDock - topDock) * 0.46);
+    this.camera.setViewOffset(this.w * full, this.h * full, lerp(v.side, ox, k), lerp(shiftPx, oy, k), this.w, this.h);
     this.camera.updateProjectionMatrix();
     if (this.onView) this.onView(this.camera.fov);
   }
@@ -349,6 +377,7 @@ export class Stage {
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(this.w, this.h, false);
     this.updateFrame();
+    this.readDocks();
     this.applyCamera();
   }
 
