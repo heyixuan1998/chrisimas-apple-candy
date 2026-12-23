@@ -57,7 +57,6 @@
       </button>
       <button class="icon-btn" id="btn-fs" type="button" aria-label="全屏">
         <svg class="ic-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-        <svg class="ic-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
         <span class="lbl">全屏</span>
       </button>
     </div>
@@ -92,7 +91,7 @@
   <div id="joy" aria-label="视角摇杆"><i></i></div>
   <div id="modal" hidden></div>
 </div>
-<!-- 手机竖握时的横屏提示：把手机横过来画面更大；也可以点「继续竖屏使用」关掉。
+<!-- 手机横握时的竖屏提示：手机版按竖屏设计，横握时提醒竖过来；几秒后 / 点一下自动消失，不挡着玩。
      放在 #app 外面：fixed 的 #app 自成层叠上下文，放里面会被 z-index 更高的首页盖住 -->
 <div id="rotate-tip">
   <div class="rt-card">
@@ -104,9 +103,9 @@
       <path d="M54 39a22 22 0 0 1-8 14" />
       <path d="M54 39l2 7M54 39l-7 2" />
     </svg>
-    <p class="rt-title">把手机横过来玩</p>
-    <p class="rt-sub">横屏画面更大，制作和贺卡预览都更舒服；没反应的话请打开系统「自动旋转」，或用系统浏览器打开</p>
-    <button class="btn ghost sm" id="rt-stay" type="button">继续竖屏使用</button>
+    <p class="rt-title">建议把手机竖过来玩</p>
+    <p class="rt-sub">手机版按竖屏设计，竖着拿画面更大更好操作</p>
+    <button class="btn ghost sm" id="rt-stay" type="button">继续横屏使用</button>
   </div>
 </div>
 <script>/*__JS__*/</script>
