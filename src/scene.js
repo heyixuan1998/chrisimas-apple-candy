@@ -121,7 +121,7 @@ export class Stage {
     this.scene.add(table);
 
     // 开场是参考图的总览机位；各制作阶段再切到近景
-    this.view = { target: new THREE.Vector3(1.27, 0, 0.08), az: 0, el: 33, dist: 20.2, fov: 18.4, shift: 0, side: 0, fit: 1.34, main: 1 };
+    this.view = { target: new THREE.Vector3(1.27, 0, 0.08), az: 0, el: 33, dist: 20.2, fov: 18.4, shift: 0, side: 0, fit: 1.34, main: 1, sideAuto: true, fitAuto: false };
     this.orbit = { az: 0, el: 0 }; // 右键 / 双指拖出来的视角偏移（度），跨阶段保留
     this.zoom = { z: 1, cx: 0.5, cy: 0.5 }; // 主画面的缩放：倍数 + 放大后画面中心在窗口里的位置（0~1）
     this.dolly = { d: 1, off: new THREE.Vector3() }; // 近景的缩放：镜头距离倍数 + 镜头目标点相对标准机位的偏移
@@ -175,6 +175,9 @@ export class Stage {
   // fit 为画面放不下时拉远镜头所按的宽高比；main 为真时锁成参考图构图：铺满窗口、参考图那一块完整入镜，只许缩放和小幅旋转）
   setView(v, dur = 1) {
     const from = { ...this.view, target: this.view.target.clone() };
+    // 没有显式给 side / fit 时记成"自动"：横竖屏切换后要按新的屏幕方向重新算，不然主体会偏在一边
+    this.view.sideAuto = v.side == null;
+    this.view.fitAuto = v.fit == null;
     const to = {
       target: new THREE.Vector3(...v.target),
       az: v.az ?? from.az,
@@ -193,13 +196,15 @@ export class Stage {
     return tween(
       dur,
       (k) => {
+        const sideTo = this.view.sideAuto ? this.defaultSide() : to.side;
+        const fitTo = this.view.fitAuto ? (this.dock > 0 ? 1.25 : 0.82) : to.fit;
         this.view.target.lerpVectors(from.target, to.target, k);
         this.view.az = lerp(from.az, to.az, k);
         this.view.el = lerp(from.el, to.el, k);
         this.view.dist = lerp(from.dist, to.dist, k);
         this.view.fov = lerp(from.fov, to.fov, k);
-        this.view.side = lerp(from.side, to.side, k);
-        this.view.fit = lerp(from.fit, to.fit, k);
+        this.view.side = lerp(from.side, sideTo, k);
+        this.view.fit = lerp(from.fit, fitTo, k);
         this.view.main = lerp(from.main, to.main, k);
         this.shift = lerp(fromShift, toShift, k);
         // 换镜头时缩放归位：主画面的放大、近景的推近拉远都不带到下一个镜头里
@@ -370,14 +375,28 @@ export class Stage {
     if (this.onView) this.onView(this.camera.fov);
   }
 
+  // 刘海屏横握时右边被系统占用一截：量一下有多少像素
+  safeRight() {
+    const el = document.createElement('div');
+    el.style.cssText = 'position:fixed;right:0;bottom:0;width:var(--safe-right);height:0;visibility:hidden;pointer-events:none';
+    document.body.appendChild(el);
+    const w = el.getBoundingClientRect().width;
+    el.remove();
+    return w;
+  }
+
   resize() {
     this.w = window.innerWidth;
     this.h = window.innerHeight;
-    this.dock = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock')) || 0; // 右侧栏总宽（CSS 给出）
+    // 右侧栏总宽（CSS 给出）；刘海屏横握时右边被系统占掉的那截也算进去，主体才不会被挤到选项栏底下
+    this.dock = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock')) || 0) + this.safeRight();
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(this.w, this.h, false);
     this.updateFrame();
     this.readDocks();
+    // 横竖屏切换后，自动的让位和宽高比按新方向重算
+    if (this.view.sideAuto) this.view.side = this.defaultSide();
+    if (this.view.fitAuto) this.view.fit = this.dock > 0 ? 1.25 : 0.82;
     this.applyCamera();
   }
 

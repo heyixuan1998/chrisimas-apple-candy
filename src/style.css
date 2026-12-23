@@ -15,6 +15,11 @@
   --dock: 0px;
   --col: 300px;
   --gap: 12px;
+  /* 刘海屏安全区：默认取系统给的值（调试 / 模拟时可以手动改这四个变量） */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -55,7 +60,7 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: calc(10px + env(safe-area-inset-top)) 14px 6px;
+  padding: calc(10px + var(--safe-top)) 14px 6px;
   pointer-events: none;
   z-index: 21; /* 高过选项栏和侧边栏：音乐按钮展开的弹层不会被它们盖住 */
 }
@@ -64,7 +69,7 @@ html, body {
 /* ---------- 右侧步骤栏 ---------- */
 #side {
   position: absolute;
-  right: calc(12px + env(safe-area-inset-right));
+  right: calc(12px + var(--safe-right));
   top: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -114,7 +119,7 @@ html, body {
 /* 竖屏窄屏（手机竖握 / 竖屏平板）：步骤栏压成一排图标停在顶栏下面，选项栏在底部铺满，互不遮挡 */
 @media (max-aspect-ratio: 1/1) and (max-width: 1024px), (max-width: 599px) {
   #side {
-    top: calc(52px + env(safe-area-inset-top));
+    top: calc(52px + var(--safe-top));
     left: 50%;
     right: auto;
     transform: translateX(-50%);
@@ -197,7 +202,7 @@ html, body {
 /* ---------- 引导气泡 ---------- */
 #guide {
   position: absolute;
-  top: calc(62px + env(safe-area-inset-top));
+  top: calc(62px + var(--safe-top));
   left: 50%;
   transform: translateX(-50%);
   width: max-content;
@@ -228,7 +233,7 @@ body.showcase #stage2d { right: 152px; width: calc(100% - 152px); }
 #panel {
   position: absolute;
   left: 50%;
-  bottom: calc(12px + env(safe-area-inset-bottom));
+  bottom: calc(12px + var(--safe-bottom));
   transform: translateX(-50%);
   width: min(96vw, 560px);
   max-height: 48vh;
@@ -501,16 +506,46 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 #turn {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--panel-h, 48vh) + 22px);
+  bottom: calc(var(--panel-h, 48vh) + 22px + var(--safe-bottom));
   transform: translateX(-50%);
+  width: max-content;
   display: none;
   gap: 8px;
   z-index: 6;
 }
 body[data-stage="whole"] #turn,
 body[data-stage="pack"] #turn { display: flex; }
-#turn .icon-btn { font-size: 13px; padding: 9px 14px; box-shadow: 0 4px 14px rgba(60, 45, 25, 0.18); }
+#turn .icon-btn { font-size: 13px; padding: 9px 14px; box-shadow: 0 4px 14px rgba(60, 45, 25, 0.18); white-space: nowrap; }
 #turn-half { background: var(--pine); color: var(--cream); font-weight: 600; }
+
+/* ---------- 手机左下角的视角摇杆：只在触屏显示；竖屏时停在旋转按钮那一行的上面 ---------- */
+#joy {
+  position: absolute;
+  left: calc(12px + var(--safe-left));
+  bottom: calc(var(--panel-h, 0px) + 88px + var(--safe-bottom));
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: rgba(251, 246, 234, 0.55);
+  border: 1px solid rgba(201, 169, 110, 0.6);
+  box-shadow: 0 6px 18px rgba(60, 45, 25, 0.16);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  z-index: 6;
+}
+#joy i {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--pine);
+  opacity: 0.85;
+  pointer-events: none;
+}
+@media (pointer: coarse) {
+  body:not(.showcase) #joy { display: flex; }
+}
 
 #modal {
   position: absolute;
@@ -562,7 +597,7 @@ body[data-stage="pack"] #turn { display: flex; }
 
 /* ---------- 竖屏窄屏：引导气泡下移给顶部步骤栏让位；选项栏铺满底部并收紧一点，输入框字号 16px 防 iOS 聚焦放大 ---------- */
 @media (max-aspect-ratio: 1/1) and (max-width: 1024px), (max-width: 599px) {
-  #guide { top: calc(92px + env(safe-area-inset-top)); max-width: calc(100vw - 24px); }
+  #guide { top: calc(92px + var(--safe-top)); max-width: calc(100vw - 24px); }
   #panel { left: 50%; width: min(calc(100vw - 16px), 560px); max-height: 50vh; max-height: 50dvh; padding: 12px 12px 10px; }
   #toast { max-width: calc(100vw - 32px); text-align: center; }
   .field input, .field textarea { font-size: 16px; }
@@ -590,12 +625,14 @@ body[data-stage="pack"] #turn { display: flex; }
   .btn.big { padding: 10px 20px; }
 }
 
-/* ---------- 横屏（含手机横握）：选项栏统一停到画面右侧（步骤栏左边），不挡画面 ---------- */
+/* ---------- 横屏（含手机横握）：选项栏统一停到画面右侧（步骤栏左边），不挡画面 ----------
+   刘海屏横握时左右两侧会被系统占用一截（env(safe-area-inset-*)）：所有靠边的元素都要把这截让出来，
+   否则步骤栏会往左挤进选项栏里 */
 @media (min-width: 600px) and (min-aspect-ratio: 1/1) {
   :root { --dock: 448px; }
   #panel {
     left: auto;
-    right: calc(var(--dock) - var(--col));
+    right: calc(var(--dock) - var(--col) + var(--safe-right));
     top: 50%;
     bottom: auto;
     transform: translateY(-50%);
@@ -603,53 +640,59 @@ body[data-stage="pack"] #turn { display: flex; }
     max-height: calc(100vh - 76px);
   }
   #side { width: calc(var(--dock) - var(--col) - var(--gap) * 2); }
+  #topbar { padding-left: calc(14px + var(--safe-left)); padding-right: calc(14px + var(--safe-right)); }
   /* 选桌布这一页没有别的操作：步骤栏靠上、选项栏停到右下角（步骤栏下面），把画面让出来 */
   @media (min-height: 560px) {
     body[data-stage="cloth"] #side { top: 60px; transform: none; }
     body[data-stage="cloth"] #panel {
       top: auto;
-      bottom: calc(var(--gap) + env(safe-area-inset-bottom));
-      right: var(--gap);
+      bottom: calc(var(--gap) + var(--safe-bottom));
+      right: calc(var(--gap) + var(--safe-right));
       transform: none;
       width: max-content;
-      max-width: calc(100vw - var(--dock) - var(--gap) * 2);
+      max-width: calc(100vw - var(--dock) - var(--gap) * 2 - var(--safe-right) - var(--safe-left));
     }
   }
   /* 窗口太矮，右下角叠不下两层：选项栏停在步骤栏左边的底部 */
   @media (max-height: 559px) {
     body[data-stage="cloth"] #panel {
       top: auto;
-      bottom: calc(var(--gap) + env(safe-area-inset-bottom));
+      bottom: calc(var(--gap) + var(--safe-bottom));
       transform: none;
       width: max-content;
-      max-width: calc(100vw - var(--dock) - var(--gap) * 2);
+      max-width: calc(100vw - var(--dock) - var(--gap) * 2 - var(--safe-right) - var(--safe-left));
     }
   }
-  #guide, #toast { left: calc((100% - var(--dock)) / 2); max-width: calc(100vw - var(--dock) - var(--gap) * 2); }
-  #turn { left: calc((100% - var(--dock)) / 2); bottom: calc(var(--gap) + env(safe-area-inset-bottom)); }
+  #guide, #toast {
+    left: calc((100% - var(--dock) - var(--safe-right) + var(--safe-left)) / 2);
+    max-width: calc(100vw - var(--dock) - var(--gap) * 2 - var(--safe-right) - var(--safe-left));
+  }
+  #turn {
+    left: calc((100% - var(--dock) - var(--safe-right) + var(--safe-left)) / 2);
+    bottom: calc(var(--gap) + var(--safe-bottom));
+  }
+  /* 摇杆停在旋转按钮那一行的上面 */
+  #joy { bottom: calc(78px + var(--safe-bottom)); }
   /* 贴纸多的时候只在贴纸区里上下滚动，下面的滑杆和按钮始终留在面板里 */
   .tray { flex-wrap: wrap; gap: 6px; padding-left: 0; padding-right: 0; max-height: max(132px, calc(100vh - 326px)); overflow-y: auto; }
   .tray .sticker { width: 58px; height: 58px; }
   .tray .sticker canvas { width: 48px; height: 48px; }
   .wheel-row canvas { width: 132px; height: 132px; }
-  body.showcase #stage2d { right: var(--dock); width: calc(100% - var(--dock)); }
-}
-/* 很矮的横屏手机：右侧步骤栏压矮，避免上下被切掉 */
-@media (min-width: 600px) and (min-aspect-ratio: 1/1) and (max-height: 420px) {
-  #side { padding: 4px; gap: 2px; }
-  #side button { padding: 4px 8px; font-size: 12px; }
-  #side svg { width: 18px; height: 18px; }
+  body.showcase #stage2d { right: calc(var(--dock) + var(--safe-right)); width: calc(100% - var(--dock) - var(--safe-right)); }
 }
 
-/* 矮横屏（手机横握）：右侧栏再窄一点；顶栏、引导条、贺卡页字段都收紧，尽量一屏放下 */
+/* 矮横屏（手机横握）：右侧栏再窄一点，步骤栏只留图标；顶栏、引导条、贺卡页字段都收紧，尽量一屏放下 */
 @media (min-width: 600px) and (min-aspect-ratio: 1/1) and (max-height: 520px) {
-  :root { --dock: 388px; --col: 248px; }
-  #side button { min-width: 0; }
+  :root { --dock: 318px; --col: 248px; }
+  #side { padding: 4px; gap: 2px; }
+  #side button { min-width: 0; padding: 4px; justify-content: center; }
+  #side button span, #side button i { display: none; }
+  #side svg { width: 18px; height: 18px; }
   #panel { max-height: calc(100vh - 54px); padding: 9px; }
   .tray { max-height: max(132px, calc(100vh - 306px)); }
-  #topbar { padding: calc(6px + env(safe-area-inset-top)) 10px 4px; }
+  #topbar { padding: calc(6px + var(--safe-top)) calc(10px + var(--safe-right)) 4px calc(10px + var(--safe-left)); }
   .icon-btn { font-size: 11px; padding: 5px 9px; }
-  #guide { top: calc(46px + env(safe-area-inset-top)); padding: 6px 12px; font-size: 12px; }
+  #guide { top: calc(46px + var(--safe-top)); padding: 6px 12px; font-size: 12px; }
   .chips { gap: 5px; margin-bottom: 4px; }
   .chip { font-size: 12px; padding: 5px 9px; }
   .seg { padding: 3px; margin-bottom: 6px; }
@@ -661,6 +704,12 @@ body[data-stage="pack"] #turn { display: flex; }
   .field-row { margin-top: 5px !important; }
   .range-row { margin-top: 2px !important; font-size: 11px; }
   .btn.big { font-size: 15px; padding: 10px 16px; }
+}
+/* 特别矮的横屏（带浏览器地址栏的小屏手机）：步骤栏图标再小一点，九步都放得下 */
+@media (min-width: 600px) and (min-aspect-ratio: 1/1) and (max-height: 330px) {
+  #side { padding: 3px; gap: 1px; }
+  #side button { padding: 3px; }
+  #side svg { width: 16px; height: 16px; }
 }
 
 /* ---------- 手机竖握时的横屏提示：只在触屏竖屏出现，横过来自动消失 ---------- */

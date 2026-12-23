@@ -401,6 +401,14 @@ export function showHome() {
   startBtn.addEventListener('click', () => {
     if (left) return;
     left = true;
+    // 触屏设备点「开始制作」时顺手进全屏（这次点击就是浏览器认可的用户操作）；不支持就算了
+    if (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && window.__game && window.__game.enterFullscreen) {
+      try {
+        window.__game.enterFullscreen();
+      } catch (e) {
+        /* 忽略 */
+      }
+    }
     setTimeout(() => {
       el.classList.add('leaving');
       setTimeout(() => {

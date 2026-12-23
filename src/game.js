@@ -360,6 +360,99 @@ export class Game {
     document.getElementById('btn-home').addEventListener('click', () => leave(false));
     document.getElementById('btn-restart').addEventListener('click', () => leave(true));
 
+    // 全屏：手机上浏览器地址栏会挡掉一截画面，点一下进全屏（横屏竖屏都适用）；不支持的浏览器给提示
+    const fsRoot = document.documentElement;
+    const fsRequest = fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen;
+    const fsExit = document.exitFullscreen || document.webkitExitFullscreen;
+    const fsOn = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    const btnFs = document.getElementById('btn-fs');
+    const syncFs = () => {
+      if (btnFs) btnFs.textContent = fsOn() ? '退出全屏' : '全屏';
+      this.stage.resize();
+    };
+    this.enterFullscreen = () => {
+      if (fsOn()) return;
+      if (!fsRequest) {
+        ui.toast('当前浏览器不支持全屏，可点右上角用系统浏览器打开');
+        return;
+      }
+      try {
+        const p = fsRequest.call(fsRoot);
+        if (p && p.catch) p.catch(() => ui.toast('浏览器没让进全屏，可点右上角用系统浏览器打开'));
+      } catch (e) {
+        ui.toast('当前浏览器不支持全屏');
+      }
+    };
+    if (btnFs) {
+      btnFs.addEventListener('click', () => {
+        if (fsOn()) {
+          if (fsExit) fsExit.call(document);
+        } else {
+          this.enterFullscreen();
+        }
+      });
+      document.addEventListener('fullscreenchange', syncFs);
+      document.addEventListener('webkitfullscreenchange', syncFs);
+      syncFs();
+    }
+
+    // 手机左下角的视角摇杆：按住拖动就持续转视角，推得越远转得越快；松手回中
+    const joy = document.getElementById('joy');
+    if (joy) {
+      const knob = joy.firstElementChild;
+      const R = 30; // 摇杆推到底的偏移（像素）
+      let active = null;
+      let vx = 0;
+      let vy = 0;
+      let raf = 0;
+      let last = 0;
+      const step = (ts) => {
+        if (active === null) return;
+        const dt = Math.min(0.05, Math.max(0, (ts - last) / 1000));
+        last = ts;
+        if (!this.showcaseOn && (vx || vy)) this.stage.orbitBy(-vx * dt, -vy * dt);
+        raf = requestAnimationFrame(step);
+      };
+      const move = (e) => {
+        if (active === null || e.pointerId !== active) return;
+        const r = joy.getBoundingClientRect();
+        let dx = e.clientX - (r.left + r.width / 2);
+        let dy = e.clientY - (r.top + r.height / 2);
+        const len = Math.hypot(dx, dy);
+        if (len > R) {
+          dx = (dx / len) * R;
+          dy = (dy / len) * R;
+        }
+        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+        vx = (dx / R) * 260; // 每秒多少像素的拖动量：推到底是每秒转约 78°
+        vy = (dy / R) * 200;
+      };
+      const end = (e) => {
+        if (active === null || (e && e.pointerId !== undefined && e.pointerId !== active)) return;
+        active = null;
+        vx = vy = 0;
+        knob.style.transform = '';
+        cancelAnimationFrame(raf);
+      };
+      joy.addEventListener('pointerdown', (e) => {
+        if (this.showcaseOn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        active = e.pointerId;
+        try {
+          joy.setPointerCapture(e.pointerId);
+        } catch (err) {
+          /* 抓不住指针也能用 */
+        }
+        last = performance.now();
+        move(e);
+        raf = requestAnimationFrame(step);
+      });
+      joy.addEventListener('pointermove', move);
+      joy.addEventListener('pointerup', end);
+      joy.addEventListener('pointercancel', end);
+    }
+
     // 键盘方向键：不用拖动也能小幅转视角
     const look = (dx, dy, sound) => {
       if (this.showcaseOn) return;

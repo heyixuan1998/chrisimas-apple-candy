@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- 手机上尽量以全屏 / 独立窗口打开：隐藏状态栏和地址栏 -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="苹果糖">
+<meta name="theme-color" content="#1f4433">
 <title>苹果糖 · 圣诞 DIY</title>
 <style>/*__CSS__*/</style>
 </head>
@@ -41,6 +47,7 @@
       </div>
       <button class="icon-btn" id="btn-home" type="button" aria-label="回到首页">回到首页</button>
       <button class="icon-btn" id="btn-restart" type="button" aria-label="重新开始">重来</button>
+      <button class="icon-btn" id="btn-fs" type="button" aria-label="全屏">全屏</button>
     </div>
   </header>
 
@@ -69,6 +76,8 @@
     <button class="icon-btn" id="turn-half" type="button">转到背面</button>
     <button class="icon-btn" id="turn-r" type="button">右转</button>
   </div>
+  <!-- 手机左下角的视角摇杆：按住拖动转视角（只在触屏显示） -->
+  <div id="joy" aria-label="视角摇杆"><i></i></div>
   <div id="modal" hidden></div>
 </div>
 <!-- 手机竖握时的横屏提示：把手机横过来画面更大；也可以点「继续竖屏使用」关掉。
