@@ -116,24 +116,54 @@ html, body {
 #side button.done i { color: var(--pine); font-weight: 700; }
 #side button.on { background: var(--pine); color: var(--cream); font-weight: 600; }
 #side button:not(.on):not(.done) i { opacity: 0.4; }
-/* 竖屏窄屏（手机竖握 / 竖屏平板）：步骤栏压成一排图标停在顶栏下面，选项栏在底部铺满，互不遮挡 */
+/* 竖屏窄屏（手机竖握 / 竖屏平板）：顶栏改成小圆形图标按钮；步骤栏变成右边缘一列小圆形图标按钮；
+   选项栏在底部铺满并压到最小，互不遮挡 */
 @media (max-aspect-ratio: 1/1) and (max-width: 1024px), (max-width: 599px) {
-  #side {
-    top: calc(52px + var(--safe-top));
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    flex-direction: row;
-    gap: 0;
-    padding: 3px;
-    border-radius: 16px;
+  #topbar .tools > .icon-btn,
+  #topbar .tools > .music > .icon-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
-  #side button { min-width: 0; padding: 5px; }
+  #topbar .tools > .icon-btn .lbl { display: none; }
+  #topbar .tools > .icon-btn > svg { display: block; }
+  #topbar .tools > .music > .icon-btn > svg { width: 16px; height: 16px; }
+  #btn-fs:not(.fs-on) .ic-exit, #btn-fs.fs-on .ic-enter { display: none; }
+  #side {
+    top: calc(50% - var(--panel-h, 0px) / 2);
+    left: auto;
+    right: calc(8px + var(--safe-right));
+    transform: translateY(-50%);
+    flex-direction: column;
+    gap: 3px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  #side button {
+    width: 26px;
+    height: 26px;
+    min-width: 0;
+    padding: 0;
+    border-radius: 50%;
+    justify-content: center;
+    background: rgba(251, 246, 234, 0.72);
+    border: 1px solid rgba(201, 169, 110, 0.45);
+    box-shadow: 0 2px 6px rgba(60, 45, 25, 0.12);
+    color: var(--ink-2);
+  }
+  #side svg { width: 14px; height: 14px; }
   #side button span, #side button i { display: none; }
-  #side svg { width: 18px; height: 18px; }
+  #side button.done { color: var(--pine); }
+  #side button.on { background: var(--pine); color: var(--cream); border-color: var(--pine); }
 }
 
-.tools { display: flex; gap: 6px; }
+.tools { display: flex; gap: 6px; align-items: center; }
 .icon-btn {
   appearance: none;
   font: inherit;
@@ -145,6 +175,21 @@ html, body {
   border-radius: 999px;
   padding: 7px 12px;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+/* 顶栏按钮里的图标：电脑上只显示文字，手机上只显示居中的图标（见下方各手机布局） */
+.icon-btn > svg {
+  display: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .icon-btn.off { color: var(--ink-2); text-decoration: line-through; }
 
@@ -224,9 +269,9 @@ html, body {
 
 /* 成品展示时，画布让出右侧步骤栏的宽度 */
 body.showcase #stage2d { right: 152px; width: calc(100% - 152px); }
-/* 竖屏窄屏步骤栏在顶上，成品照可以占满整宽 */
+/* 竖屏窄屏：成品照给右边缘那列步骤圆点让出一点宽度 */
 @media (max-aspect-ratio: 1/1) and (max-width: 1024px), (max-width: 599px) {
-  body.showcase #stage2d { right: 0; width: 100%; }
+  body.showcase #stage2d { right: calc(34px + var(--safe-right)); width: calc(100% - 34px - var(--safe-right)); }
 }
 
 /* ---------- 底部面板 ---------- */
@@ -595,34 +640,60 @@ body[data-stage="pack"] #turn { display: flex; }
   pointer-events: none;
 }
 
-/* ---------- 竖屏窄屏：引导气泡下移给顶部步骤栏让位；选项栏铺满底部并收紧一点，输入框字号 16px 防 iOS 聚焦放大 ---------- */
+/* ---------- 竖屏窄屏：去掉引导条 / 旋转按钮行 / 面板里的提示文字；选项栏铺满底部并压到最小；摇杆贴着选项栏上沿 ---------- */
 @media (max-aspect-ratio: 1/1) and (max-width: 1024px), (max-width: 599px) {
-  #guide { top: calc(92px + var(--safe-top)); max-width: calc(100vw - 24px); }
-  #panel { left: 50%; width: min(calc(100vw - 16px), 560px); max-height: 50vh; max-height: 50dvh; padding: 12px 12px 10px; }
+  #guide, #turn { display: none !important; }
+  /* 切块这一刀要提醒时机，保留引导条，收小一点 */
+  body[data-stage="cut"] #guide { display: block !important; top: calc(48px + var(--safe-top)); padding: 5px 12px; font-size: 12px; }
+  #panel .hint,
+  #panel .cookie-title,
+  #panel #cookie-name { display: none; }
+  #panel { left: 50%; width: min(calc(100vw - 12px), 560px); max-height: 46vh; max-height: 46dvh; padding: 8px 10px; border-radius: 18px; bottom: calc(8px + var(--safe-bottom)); }
   #toast { max-width: calc(100vw - 32px); text-align: center; }
   .field input, .field textarea { font-size: 16px; }
-  .field textarea { height: 60px; }
-  .btn.big { padding: 12px 20px; }
-  .chips { gap: 6px; }
-  .chip { padding: 7px 11px; }
-  /* 杯子 / 装饰页的贴纸托盘、滑杆、提示收紧一点，选项栏矮一些，给画面多留空间 */
-  .tray { gap: 6px; padding: 2px 0 4px; }
-  .tray .sticker { width: 54px; height: 54px; }
-  .tray .sticker canvas { width: 44px; height: 44px; }
+  .field textarea { height: 50px; }
+  .field { margin-bottom: 5px; gap: 2px; }
+  .field label { font-size: 11px; margin-bottom: 0; }
+  .btn { padding: 8px 12px; font-size: 13px; }
+  .btn.sm { padding: 7px 10px; font-size: 12px; }
+  .btn.big { padding: 10px 16px; font-size: 15px; }
+  .chips { gap: 5px; }
+  .chip { padding: 4px 9px; font-size: 12px; }
+  .seg { padding: 3px; margin-bottom: 5px; }
+  .seg button { padding: 7px 3px; font-size: 13px; }
+  .seg.four button { font-size: 12px; padding: 7px 1px; }
+  .tray { gap: 5px; padding: 2px 0 4px; }
+  .tray .sticker { width: 46px; height: 46px; border-radius: 11px; }
+  .tray .sticker canvas { width: 38px; height: 38px; }
   .range-row { font-size: 11px; }
-  .seg { margin-bottom: 6px; }
-  #panel .hint { margin-top: 4px; line-height: 1.45; }
+  .row + .row { margin-top: 8px; }
+  #panel .title { font-size: 14px; margin-bottom: 6px; }
+  #panel .status { font-size: 12px; margin-bottom: 6px; }
+  .swatches { gap: 8px; margin-bottom: 8px; }
+  .swatch { width: 48px; height: 48px; border-radius: 13px; }
+  .cloth-row { gap: 6px 10px; }
+  .cloth-row .swatch { width: 40px; height: 40px; border-radius: 11px; }
+  .cloth-row .btn { padding: 8px 16px; font-size: 14px; }
+  body[data-stage="cloth"] .cloth-foot { margin-top: 6px; gap: 6px 10px; }
+  .swatch-name { font-size: 12px; margin: 0 0 6px; }
+  .cookie-row { margin-top: 8px; padding-top: 8px; }
+  .cookie-title { font-size: 12px; margin-bottom: 6px; }
+  .cookie-row .swatches { margin-bottom: 4px; }
+  .cookie-row .swatch { width: 42px; height: 42px; border-radius: 11px; }
+  .wheel-row canvas { width: 118px; height: 118px; }
+  /* 摇杆下移，贴着选项栏上沿 */
+  #joy { bottom: calc(var(--panel-h, 0px) + 12px + var(--safe-bottom)); width: 76px; height: 76px; }
+  #joy i { width: 32px; height: 32px; }
 }
 
 /* 矮一点的竖屏手机（高度 ≤ 700）：贺卡页再收紧一点，「生成动图」按钮不用滚动就能看到 */
 @media (max-aspect-ratio: 1/1) and (max-width: 1024px) and (max-height: 700px), (max-width: 599px) and (max-height: 700px) {
-  #panel { padding: 9px 10px 8px; }
-  .field textarea { height: 42px; }
-  .field label { margin-bottom: 2px; }
+  #panel { padding: 7px 9px; }
+  .field textarea { height: 40px; }
   .field-row { margin-top: 4px !important; }
   .range-row { margin-top: 1px !important; }
   .chips { margin-bottom: 2px; }
-  .btn.big { padding: 10px 20px; }
+  .btn.big { padding: 9px 16px; }
 }
 
 /* ---------- 横屏（含手机横握）：选项栏统一停到画面右侧（步骤栏左边），不挡画面 ----------
@@ -681,35 +752,72 @@ body[data-stage="pack"] #turn { display: flex; }
   body.showcase #stage2d { right: calc(var(--dock) + var(--safe-right)); width: calc(100% - var(--dock) - var(--safe-right)); }
 }
 
-/* 矮横屏（手机横握）：右侧栏再窄一点，步骤栏只留图标；顶栏、引导条、贺卡页字段都收紧，尽量一屏放下 */
+/* 矮横屏（手机横握）：顶栏改成小圆形图标按钮；步骤栏变成右边缘一列小圆形图标按钮（不再占一整条栏）；
+   去掉引导条 / 旋转按钮行 / 面板提示，选项栏和字段都压到最小，尽量一屏放下 */
 @media (min-width: 600px) and (min-aspect-ratio: 1/1) and (max-height: 520px) {
-  :root { --dock: 318px; --col: 248px; }
-  #side { padding: 4px; gap: 2px; }
-  #side button { min-width: 0; padding: 4px; justify-content: center; }
+  :root { --dock: 300px; --col: 248px; }
+  #topbar .tools { gap: 5px; }
+  #topbar .tools > .icon-btn,
+  #topbar .tools > .music > .icon-btn {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #topbar .tools > .icon-btn .lbl { display: none; }
+  #topbar .tools > .icon-btn > svg { display: block; width: 15px; height: 15px; }
+  #topbar .tools > .music > .icon-btn > svg { width: 15px; height: 15px; }
+  #btn-fs:not(.fs-on) .ic-exit, #btn-fs.fs-on .ic-enter { display: none; }
+  #side { width: auto; padding: 0; gap: 3px; background: transparent; border: 0; box-shadow: none; }
+  #side button {
+    width: 28px;
+    height: 28px;
+    min-width: 0;
+    padding: 0;
+    border-radius: 50%;
+    justify-content: center;
+    background: rgba(251, 246, 234, 0.72);
+    border: 1px solid rgba(201, 169, 110, 0.45);
+    box-shadow: 0 2px 6px rgba(60, 45, 25, 0.12);
+    color: var(--ink-2);
+  }
   #side button span, #side button i { display: none; }
-  #side svg { width: 18px; height: 18px; }
-  #panel { max-height: calc(100vh - 54px); padding: 9px; }
-  .tray { max-height: max(132px, calc(100vh - 306px)); }
-  #topbar { padding: calc(6px + var(--safe-top)) calc(10px + var(--safe-right)) 4px calc(10px + var(--safe-left)); }
-  .icon-btn { font-size: 11px; padding: 5px 9px; }
-  #guide { top: calc(46px + var(--safe-top)); padding: 6px 12px; font-size: 12px; }
+  #side svg { width: 15px; height: 15px; }
+  #side button.done { color: var(--pine); }
+  #side button.on { background: var(--pine); color: var(--cream); border-color: var(--pine); }
+  #guide, #turn { display: none !important; }
+  body[data-stage="cut"] #guide { display: block !important; top: calc(42px + var(--safe-top)); padding: 4px 10px; font-size: 11px; }
+  #panel .hint,
+  #panel .cookie-title,
+  #panel #cookie-name { display: none; }
+  #panel { max-height: calc(100vh - 40px); padding: 8px; border-radius: 18px; }
+  .tray { max-height: max(110px, calc(100vh - 280px)); }
+  #topbar { padding: calc(6px + var(--safe-top)) calc(8px + var(--safe-right)) 4px calc(8px + var(--safe-left)); }
   .chips { gap: 5px; margin-bottom: 4px; }
-  .chip { font-size: 12px; padding: 5px 9px; }
-  .seg { padding: 3px; margin-bottom: 6px; }
-  .seg button { padding: 7px 4px; font-size: 13px; }
-  .field { margin-bottom: 5px; gap: 2px; }
+  .chip { font-size: 12px; padding: 4px 8px; }
+  .seg { padding: 3px; margin-bottom: 5px; }
+  .seg button { padding: 6px 3px; font-size: 12px; }
+  .field { margin-bottom: 4px; gap: 2px; }
   .field label { margin-bottom: 0; font-size: 11px; }
-  .field input, .field textarea { padding: 6px 9px; font-size: 16px; }
-  .field textarea { height: 40px; }
-  .field-row { margin-top: 5px !important; }
-  .range-row { margin-top: 2px !important; font-size: 11px; }
-  .btn.big { font-size: 15px; padding: 10px 16px; }
+  .field input, .field textarea { padding: 5px 8px; font-size: 16px; }
+  .field textarea { height: 36px; }
+  .field-row { margin-top: 4px !important; }
+  .range-row { margin-top: 1px !important; font-size: 11px; }
+  .btn { padding: 8px 12px; font-size: 13px; }
+  .btn.big { font-size: 14px; padding: 9px 14px; }
+  .tray .sticker { width: 48px; height: 48px; }
+  .tray .sticker canvas { width: 40px; height: 40px; }
+  #joy { bottom: calc(12px + var(--safe-bottom)); width: 72px; height: 72px; }
+  #joy i { width: 30px; height: 30px; }
 }
-/* 特别矮的横屏（带浏览器地址栏的小屏手机）：步骤栏图标再小一点，九步都放得下 */
+/* 特别矮的横屏（带浏览器地址栏的小屏手机）：步骤栏圆形按钮再小一点，九步都放得下 */
 @media (min-width: 600px) and (min-aspect-ratio: 1/1) and (max-height: 330px) {
-  #side { padding: 3px; gap: 1px; }
-  #side button { padding: 3px; }
-  #side svg { width: 16px; height: 16px; }
+  #side { gap: 2px; }
+  #side button { width: 22px; height: 22px; }
+  #side svg { width: 12px; height: 12px; }
 }
 
 /* ---------- 手机竖握时的横屏提示：只在触屏竖屏出现，横过来自动消失 ---------- */

@@ -43,7 +43,6 @@ export class Game {
   constructor() {
     this.canvas = document.getElementById('gl');
     this.canvas2d = document.getElementById('stage2d');
-    this.btnView = document.getElementById('btn-view');
     this.stage = new Stage(this.canvas);
     this.scene = this.stage.scene;
     this.renderer = this.stage.renderer;
@@ -317,10 +316,6 @@ export class Game {
       ro.observe(ui.guideEl);
     }
     syncPanelH();
-    this.btnView.addEventListener('click', () => {
-      this.stage.resetOrbit();
-      sfx.tick();
-    });
     // 装饰时的旋转按钮：左转 / 右转各 45°，中间那颗一键转到背面（再点转回正面）
     this.turnLabel = document.getElementById('turn-half');
     const turn = (deg) => {
@@ -367,7 +362,12 @@ export class Game {
     const fsOn = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
     const btnFs = document.getElementById('btn-fs');
     const syncFs = () => {
-      if (btnFs) btnFs.textContent = fsOn() ? '退出全屏' : '全屏';
+      if (btnFs) {
+        btnFs.classList.toggle('fs-on', fsOn());
+        btnFs.setAttribute('aria-label', fsOn() ? '退出全屏' : '全屏');
+        const lbl = btnFs.querySelector('.lbl');
+        if (lbl) lbl.textContent = fsOn() ? '退出全屏' : '全屏';
+      }
       this.stage.resize();
     };
     // 浏览器不让网页全屏（微信内置浏览器、iPhone 的 Safari 都是这样）：说清楚还能怎么办
@@ -619,12 +619,6 @@ export class Game {
     const overBoard = Math.hypot(ap.x - POS.board[0], ap.z - POS.board[2]) < 0.84;
     this.appleShadow.position.set(ap.x, overBoard ? POS.boardH + 0.003 : 0.003, ap.z);
     this.appleShadow.material.opacity = 0.4 * Math.max(0, 1 - (ap.y - this.appleHome.y) / 1.4);
-
-    const orbiting = this.stage.orbiting;
-    if (orbiting !== this.viewShown) {
-      this.viewShown = orbiting;
-      this.btnView.hidden = !orbiting;
-    }
 
     this.cook.update(dt);
     this.sprinkles.update(dt);
