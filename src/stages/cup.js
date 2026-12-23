@@ -104,7 +104,8 @@ export function makeCupStages() {
         else g.knife.visible = false; // 已经切完了
         await Promise.all([
           tween(0.7, (k) => g.cook.group.scale.setScalar(Math.max(0.001, 1 - k)), ease.in), // 炉子和锅原地收起（左边有摆件，滑不过去）
-          g.stage.setView({ target: [POS.board[0] + 0.5, 0.3, POS.board[2] - 0.4], az: 0, el: 50, dist: 6.4, shift: 0.1 }, 1.0),
+          // 横屏时镜头略偏向杯子一侧（案板和杯子都在画面里）；竖屏太窄，只对案子上的苹果糖
+          g.stage.setView({ target: [POS.board[0] + (g.stage.dock > 0 ? 0.5 : 0), 0.3, POS.board[2] - 0.4], az: 0, el: 50, dist: 6.4, shift: 0.1 }, 1.0),
         ]);
         g.cook.group.visible = false;
         // 拔掉棍子
@@ -322,7 +323,8 @@ export function makeCupStages() {
         ui.setPanel(`<button class="btn primary block big" id="go" disabled>挤奶油</button>`);
         ui.on('#go', 'click', () => g.goto('cream'));
         g.knife.visible = false;
-        await g.stage.setView({ target: [POS.cup[0] - 0.3, 0.72, POS.cup[2] + 0.1], az: 6, el: 24, dist: 5.0, shift: 0.1 }, 0.9);
+        // 横屏时镜头略偏向左边（让案子上的块也入画）；竖屏太窄，只对杯子
+        await g.stage.setView({ target: [POS.cup[0] - (g.stage.dock > 0 ? 0.3 : 0), 0.72, POS.cup[2] + 0.1], az: 6, el: 24, dist: 5.0, shift: 0.1 }, 0.9);
 
         // 切好的小块逐个跳进杯里：随意堆叠，角度各异；每块多试几个位置，挑最不挤的，避免互相穿插
         const scale = Math.min(1, cupInnerR(CUP.h * 0.45) / 0.345); // 杯子细了：块太大就整体缩一点，别穿出杯壁
@@ -450,7 +452,7 @@ export function makeCupStages() {
         g.pipingBag.visible = true;
         g.pipingBag.scale.setScalar(BAG_SCALE);
         g.pipingBag.position.set(POS.cup[0] + 0.25, 1.75, POS.cup[2]);
-        await g.stage.setView({ target: [POS.cup[0] - 0.25, 1.45, POS.cup[2]], az: 0, el: 20, dist: 7.2, shift: 0.1 }, 0.9);
+        await g.stage.setView({ target: [POS.cup[0] - (g.stage.dock > 0 ? 0.25 : 0), 1.45, POS.cup[2]], az: 0, el: 20, dist: 7.2, shift: 0.1 }, 0.9);
       },
       onDown(g) {
         if (!g.busy) this.squeeze = true;

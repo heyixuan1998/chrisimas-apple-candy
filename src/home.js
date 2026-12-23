@@ -404,7 +404,7 @@ export function showHome() {
     // 触屏设备点「开始制作」时顺手进全屏（这次点击就是浏览器认可的用户操作）；不支持就算了
     if (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && window.__game && window.__game.enterFullscreen) {
       try {
-        window.__game.enterFullscreen();
+        window.__game.enterFullscreen(true);
       } catch (e) {
         /* 忽略 */
       }

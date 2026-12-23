@@ -370,17 +370,29 @@ export class Game {
       if (btnFs) btnFs.textContent = fsOn() ? '退出全屏' : '全屏';
       this.stage.resize();
     };
-    this.enterFullscreen = () => {
+    // 浏览器不让网页全屏（微信内置浏览器、iPhone 的 Safari 都是这样）：说清楚还能怎么办
+    const fsHelp = () => {
+      ui.openModal(
+        `<h3>这个浏览器不让网页全屏</h3>` +
+          `<p>微信内置浏览器和 iPhone 的 Safari 都不支持网页全屏，画面会被地址栏占掉一截。两个办法：</p>` +
+          `<p>1. 点右上角「⋯」→「在默认浏览器中打开」，再横握手机。<br>2. 在浏览器里点「分享」→「添加到主屏幕」，之后从桌面图标打开就是满屏，没有地址栏。</p>` +
+          `<button class="btn primary block" id="fs-ok" type="button">知道了</button>`,
+      );
+      const ok = ui.modal.querySelector('#fs-ok');
+      if (ok) ok.addEventListener('click', () => ui.closeModal());
+    };
+    // silent：点「开始制作」时自动尝试进全屏，不支持就悄悄算了，不弹说明；手动点「全屏」按钮才会弹
+    this.enterFullscreen = (silent) => {
       if (fsOn()) return;
       if (!fsRequest) {
-        ui.toast('当前浏览器不支持全屏，可点右上角用系统浏览器打开');
+        if (!silent) fsHelp();
         return;
       }
       try {
         const p = fsRequest.call(fsRoot);
-        if (p && p.catch) p.catch(() => ui.toast('浏览器没让进全屏，可点右上角用系统浏览器打开'));
+        if (p && p.catch) p.catch(() => !silent && fsHelp());
       } catch (e) {
-        ui.toast('当前浏览器不支持全屏');
+        if (!silent) fsHelp();
       }
     };
     if (btnFs) {

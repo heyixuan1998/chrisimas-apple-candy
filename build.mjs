@@ -26,7 +26,12 @@ async function bundle() {
   const js = res.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
   const css = await readFile(path.join(root, 'src/style.css'), 'utf8');
   const tpl = await readFile(path.join(root, 'src/index.html'), 'utf8');
-  const html = tpl.replace('/*__CSS__*/', () => css).replace('/*__JS__*/', () => js);
+  // 主屏幕 / 标签页图标：直接内联成 data URL，单文件也能用
+  const icon = `data:image/png;base64,${(await readFile(path.join(root, 'src/assets/icon.png'))).toString('base64')}`;
+  const html = tpl
+    .replaceAll('__ICON__', () => icon)
+    .replace('/*__CSS__*/', () => css)
+    .replace('/*__JS__*/', () => js);
   await mkdir(path.join(root, 'dist'), { recursive: true });
   await writeFile(path.join(root, 'dist/index.html'), html);
   return html;
